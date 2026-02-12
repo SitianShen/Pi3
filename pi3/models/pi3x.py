@@ -187,6 +187,15 @@ class Pi3X(nn.Module, PyTorchModelHubMixin):
         self.register_buffer("image_mean", image_mean)
         self.register_buffer("image_std", image_std)
 
+        if ckpt is not None:
+            if ckpt.endswith(".safetensors"):
+                from safetensors.torch import load_file
+                state_dict = load_file(ckpt, device="cpu")
+            else:
+                checkpoint = torch.load(ckpt, map_location='cpu')
+                state_dict = checkpoint.get("state_dict", checkpoint)
+            
+            self.load_state_dict(state_dict, strict=False)
 
     def forward(
         self,
